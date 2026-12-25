@@ -1,0 +1,61 @@
+[general]
+name=Geoduet
+qgisMinimumVersion=3.40
+hasProcessingProvider=yes
+qgisMaximumVersion=4.99
+supportsQt6=True
+description=Open ArcGIS Pro projects in QGIS, make finished map pages, and type what the map should do. An AI can help, with your approval.
+about=IMPORTANT: this plugin is free software, but it works together with the Geoduet app, a separate program for Windows 10
+    and 11 from https://geoduet.com. The app is not free (US$15 a month or US$119 a year) and not open source. Without the
+    app and its licence key, the panel only asks for a key. Do you review plugins for QGIS? Write to connect@geoduet.com
+    and you get a free key.
+    What it does: opens .aprx, .mapx, .pagx and .lyrx files from Project > Open, the Browser panel, the Processing Toolbox
+    or by dropping them on the window, with their colours, classes, labels and page layouts. A report says what needs a
+    second look. ArcGIS is not needed, and ArcGIS files are only read. It also saves a QGIS project as an ArcGIS Pro
+    project (beta).
+    The panel suggests finished map pages for the open project. Type what the map should do ("colour the buildings by
+    height") and it does it, offline and without AI.
+    If you want, an AI can help: an AI app you already have (Claude, ChatGPT, Cursor and others), or one you reach with an
+    API key of your own. It works only through this plugin's tools and never runs code. Before a change QGIS asks you, and
+    a backup copy is saved, unless you switch the questions off for the session.
+    Your map stays on your computer. The plugin listens only on 127.0.0.1. An AI that you connect sees what the tools
+    return, such as layer names, sample rows or a picture of the map. The OpenStreetMap background, if you add it, comes
+    from openstreetmap.org.
+    Geoduet is independent: it is not made, approved or supported by Esri or QGIS.ORG.
+version=1.0.0
+changelog=1.0.0 - Ask an AI right in the panel, with an API key of your own: OpenAI, Anthropic, Google, OpenRouter, or a model
+    on your own computer. The window "Your AI" also connects Claude, ChatGPT, Cursor and other AI apps with one press. An AI
+    works only through Geoduet's tools and can't run Python. One Undo takes back everything the AI did for one request.
+    0.6.0 - Save for ArcGIS Pro now makes one whole project (.aprx) with every map and page, to open with a double
+    click. Rules, label formulas, symbols that turn or grow with a field, databases and blending travel in both
+    directions, and what can't travel is in the report. Map pages keep their legends, scale bars, grids and north arrows.
+    0.5.0 - Tell the map what to do: type a wish such as "buildings within 50 metres of a canal" and Geoduet shows
+    what it will do before it does it. Works offline, without AI. Suggestions for the open project. Find missing data
+    after folders were moved: finds the files, links them again and keeps the style. Checks a project for problems.
+    0.4.1 - All label classes travel in both directions, with their filters, scale limits and text style. Classes of
+    a value divided by another field, smooth colours and symbols that grow with a value look right. Fixes: legends keep
+    entries of switched-off layers, scale bars labelled in km, symbol drawings made of lines, and saving to folders
+    without write access, map pages in QGIS 3.40, and scale bars in QGIS 4.4.
+    0.4.0 - Your logo, name and colour on every map page. Page layouts go back to ArcGIS Pro too (beta), with
+    their own map themes, grids and legends. Save for ArcGIS Pro is now one click in the Plugins > Geoduet menu, and
+    copies the layers ArcGIS Pro can't open (GeoJSON, KML, databases, temporary layers) into a file geodatabase.
+    Raster colours, hillshades, SVG and picture symbols travel in both directions.
+    0.3.0 - Check a whole folder of ArcGIS files before a move. Undo the last change. OpenStreetMap in place of an
+    Esri background map. Map pages for point, line and world maps. Reads layers from GeoPackages. Fixes: a page asked
+    for by an AI app works again, a backup keeps the contents of temporary layers, layer filters always work.
+    0.2.0 - Suggested map pages for the open project, with previews, one-press PDF and an automatic page for
+    opened ArcGIS projects. Reads ArcGIS Pro 2 projects, joins, field aliases and map grids. A short tool list for small AI models.
+    0.1.0 - Initial release with local connection server, approval bar, automatic project
+    backups, and safe map, layer, styling, layout, and Processing tools for QGIS 3.40 and 4.x.
+author=Geoduet
+email=connect@geoduet.com
+homepage=https://geoduet.com/guide
+repository=https://github.com/thaparSAAB14/geoduet-qgis
+tracker=https://github.com/thaparSAAB14/geoduet-qgis/issues
+tags=arcgis,arcgis pro,aprx,migration,converter,print layout,cartography,processing,ai assistant,mcp
+category=Plugins
+icon=icon.svg
+experimental=False
+deprecated=False
+
+license=GPL-2.0-or-later

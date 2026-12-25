@@ -1,0 +1,37 @@
+# Geoduet for QGIS
+
+A QGIS plugin that opens ArcGIS Pro projects, makes finished map pages, and does what you type. An AI can help, with your approval.
+
+**It needs the Geoduet app.** This plugin is free software (GPL-2.0-or-later). The app is a separate program for Windows 10 and 11
+from [geoduet.com](https://geoduet.com). It is not free (US$15 a month or US$119 a year, for two computers) and not open source.
+Without the app and its licence key, the panel only asks for a key.
+
+- **How to use it:** [geoduet_qgis/README.md](geoduet_qgis/README.md), or the guide at [geoduet.com/guide](https://geoduet.com/guide)
+- **Problems and ideas:** [open an issue](https://github.com/thaparSAAB14/geoduet-qgis/issues). Please don't attach maps or data that aren't yours to share.
+- **Security problems:** write to connect@geoduet.com instead of opening an issue.
+
+## Install
+
+The Geoduet installer puts the plugin into QGIS for you. To add it by hand, download `geoduet_qgis-….zip` from
+[Releases](https://github.com/thaparSAAB14/geoduet-qgis/releases) and choose **Plugins > Manage and Install Plugins > Install from ZIP** in QGIS.
+
+## What is in here
+
+| Folder | |
+|---|---|
+| `geoduet_qgis/` | The plugin, exactly as in the zip. It works in QGIS 3.40 and newer, and in QGIS 4 |
+| `tests/` | Tests that run inside QGIS without a window |
+
+```bash
+docker run --rm --network none -e QT_QPA_PLATFORM=offscreen -v "$PWD":/app:ro qgis/qgis:ltr python3 -B /app/tests/test_plugin.py
+```
+
+The parts that read and write ArcGIS files, design the pages and understand sentences are in the app. The plugin starts the app
+as a separate program and reads its answers.
+
+## Licence
+
+GPL-2.0-or-later, see [LICENSE](LICENSE). The app has its own terms.
+
+Geoduet is independent. It is not made, approved or supported by Esri or QGIS.ORG. ArcGIS Pro is a trademark of Esri. QGIS is a
+trademark of QGIS.ORG.
