@@ -13,6 +13,8 @@ Without the app and its licence key, the panel only asks for a key.
 - **How to use it:** [geoduet_qgis/README.md](geoduet_qgis/README.md), or the guide at [geoduet.com/guide](https://geoduet.com/guide)
 - **Problems and ideas:** [open an issue](https://github.com/thaparSAAB14/geoduet-qgis/issues). Please don't attach maps or data that aren't yours to share.
 - **Security problems:** write to connect@geoduet.com instead of opening an issue.
+- **News:** [LinkedIn](https://www.linkedin.com/in/geoduet), [Instagram](https://www.instagram.com/geoduet.app), [X](https://x.com/geoduet) and
+  [Reddit](https://www.reddit.com/user/geoduetapp)
 
 ## Install
 
