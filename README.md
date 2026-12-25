@@ -2,6 +2,10 @@
 
 A QGIS plugin that opens ArcGIS Pro projects, makes finished map pages, and does what you type. An AI can help, with your approval.
 
+![QGIS with an ArcGIS Pro project of Amsterdam open, and the Geoduet panel on the right: a box to type in, three suggestions with a Do it button, and the switch that lets an AI app work here](.github/open.jpg)
+
+<sub>Map data © OpenStreetMap contributors.</sub>
+
 **It needs the Geoduet app.** This plugin is free software (GPL-2.0-or-later). The app is a separate program for Windows 10 and 11
 from [geoduet.com](https://geoduet.com). It is not free (US$15 a month or US$119 a year, for two computers) and not open source.
 Without the app and its licence key, the panel only asks for a key.
