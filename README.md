@@ -8,7 +8,8 @@ A QGIS plugin that opens ArcGIS Pro projects, makes finished map pages, and does
 
 **It needs the Geoduet app.** This plugin is free software (GPL-2.0-or-later). The app is a separate program for Windows 10 and 11
 from [geoduet.com](https://geoduet.com). It is not free (US$15 a month or US$119 a year, for two computers) and not open source.
-Without the app and its licence key, the panel only asks for a key.
+You can [try all of it for 7 days](https://geoduet.com/try) without paying: no card, no email address, and it ends by itself.
+Without the app, the panel only says where to get it.
 
 - **How to use it:** [geoduet_qgis/README.md](geoduet_qgis/README.md), or the guide at [geoduet.com/guide](https://geoduet.com/guide)
 - **Problems and ideas:** [open an issue](https://github.com/thaparSAAB14/geoduet-qgis/issues). Please don't attach maps or data that aren't yours to share.

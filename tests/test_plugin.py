@@ -164,7 +164,7 @@ assert gen["qgisMinimumVersion"] == "3.40"
 assert gen["qgisMaximumVersion"] == "4.99"
 assert gen["supportsQt6"] == "True"
 assert gen["experimental"] == "False"
-assert gen["version"] == __version__ == "1.0.0"
+assert gen["version"] == __version__
 assert gen["category"] == "Plugins"
 assert gen["hasProcessingProvider"] == "yes"
 assert gen["author"] == "Geoduet"
