@@ -169,6 +169,7 @@ class ArcGisFiles:
         self.iface = iface
         self.on_open = None              # the panel's map pages want to know
         self.on_missing = None       # shows the window that looks for moved files
+        self.on_convert = None       # a map moved between ArcGIS and QGIS, either way: real use, for the review ask
 
     def open_project(self, source: str) -> bool:
         """Fill the empty project QGIS has just made. False = nothing was opened, and the person knows why."""
@@ -204,6 +205,8 @@ class ArcGisFiles:
         QTimer.singleShot(0, lambda: self._picture(chosen["report"]))
         if self.on_open:
             QTimer.singleShot(0, self.on_open)
+        if self.on_convert:
+            self.on_convert()
         return True
 
     def add_layers(self, source: str) -> bool:
@@ -330,6 +333,8 @@ class ArcGisFiles:
             return
         finally:
             QApplication.restoreOverrideCursor()
+        if self.on_convert:
+            self.on_convert()
         bar = self.iface.messageBar() if self.iface is not None else None
         if bar is None:
             return

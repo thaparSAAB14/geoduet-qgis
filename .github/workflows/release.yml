@@ -66,5 +66,6 @@ jobs:
           site=https://plugins.qgis.org/plugins v=${TAG#v}
           if curl -sfo /dev/null "$site/geoduet_qgis/version/$v/"; then echo "::notice::$v is there already."; exit; fi
           if [ -z "$QGIS_TOKEN" ]; then echo "::warning::There is no QGIS_TOKEN yet: upload the zip from this release by hand."; exit; fi
-          curl -sS --fail-with-body --retry 3 -H "Authorization: Bearer $QGIS_TOKEN" -F "package=@geoduet_qgis-$v.zip" "$site/api/geoduet_qgis/version/add/"
+          # QGIS heeds auto_approve_after_scan only for authors it trusts; for everybody else a person approves the version, as always
+          curl -sS --fail-with-body --retry 3 -H "Authorization: Bearer $QGIS_TOKEN" -F "package=@geoduet_qgis-$v.zip" -F auto_approve_after_scan=true "$site/api/geoduet_qgis/version/add/"
           echo "::notice::$v is at plugins.qgis.org and waits for approval."

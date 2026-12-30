@@ -40,7 +40,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from . import ai, compose, facts, native, tools
+from . import ai, compose, facts, native, review, tools
 
 WAIT_MS = 12_000
 CHAT_MS = 900_000       # between two signs of life of the AI: it may think for minutes, and a change waits for the person
@@ -488,6 +488,28 @@ class AskBar(QWidget):
         self._tips.setSpacing(6)
         self.tips.hide()
         box.addWidget(self.tips)
+        self.review_line = QFrame(self)
+        self.review_line.setFrameShape(QFrame.Shape.StyledPanel)
+        line = QVBoxLayout(self.review_line)
+        line.setContentsMargins(8, 6, 6, 6)
+        line.setSpacing(4)
+        words = QLabel("Getting good use out of Geoduet? A short review helps other people find it.", self.review_line)
+        words.setWordWrap(True)
+        words.setTextFormat(Qt.TextFormat.PlainText)
+        line.addWidget(words)
+        buttons = QHBoxLayout()
+        write = QPushButton("Write a review", self.review_line)
+        write.clicked.connect(self._write_review)
+        later = QToolButton(self.review_line)
+        later.setAutoRaise(True)
+        later.setText("Not now")
+        later.clicked.connect(self._skip_review)
+        buttons.addWidget(write)
+        buttons.addStretch(1)
+        buttons.addWidget(later)
+        line.addLayout(buttons)
+        self.review_line.hide()
+        box.addWidget(self.review_line)
 
     def _hold(self) -> None:
         """Keep the keyboard in the line. When a button that has it goes away, Qt hands it to the next one, far down, and scrolls the panel there."""
@@ -871,7 +893,26 @@ class AskBar(QWidget):
         if self._closed or not self.isVisible() or self.busy():
             return
         self._send_facts()
+        self._offer_review()
         self._question("checks", self._on_checks)
+
+    def _offer_review(self) -> None:
+        """A quiet line, once per computer, after real use. Either button ends it (review.mark_asked)."""
+        if (not self._closed and self.isVisible() and not self.busy() and self.choices.isHidden()
+                and not self.edit.text().strip() and review.should_offer()):
+            self.review_line.show()
+
+    def _skip_review(self) -> None:
+        review.mark_asked()
+        self.review_line.hide()
+
+    def _write_review(self) -> None:
+        review.mark_asked()
+        self.review_line.hide()
+        review.ReviewDialog(self._send_review, self).exec()
+
+    def _send_review(self, data: dict, done: Callable[[object, str], None]) -> None:
+        self.helper.ask("review", done, **data)
 
     def _on_checks(self, found, _error: str) -> None:
         hidden = set(self._dismissed())
@@ -950,6 +991,7 @@ class AskBar(QWidget):
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)
+        self._offer_review()
         if self._stale or not self._found:
             self._look.start(300)
 

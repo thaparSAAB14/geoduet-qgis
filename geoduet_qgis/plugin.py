@@ -26,7 +26,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from . import ICON, backup, native
+from . import ICON, backup, native, review
 from .account import Account
 from .ask import AskBar, AskFilter
 from .gallery import Gallery
@@ -378,6 +378,7 @@ class GeoduetPlugin:
         self.native.add()
         self.native.files.on_open = self._on_arcgis_opened
         self.native.files.on_missing = self.find_missing
+        self.native.files.on_convert = review.note_conversion
         self.action = QAction(QIcon(ICON), "Geoduet", self.iface.mainWindow())
         self.action.triggered.connect(self.toggle_dock)
         self.iface.addToolBarIcon(self.action)
