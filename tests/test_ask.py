@@ -158,6 +158,7 @@ for line in sys.stdin:
     if q["do"] == "crash": sys.exit(3)
     if q["do"] == "understand" and q["text"] == "zoom":
         out = {"status": "plan", "say": "Zoom", "steps": [{"tool": "zoom_to", "args": {"layer": LAYER}}]}
+    elif q["do"] == "understand" and q["text"] == "zoo": out = {"status": "lost", "say": "I didn't understand “zoo”."}
     elif q["do"] == "understand": out = {"status": "ask", "say": "Which one?", "choices": [{"text": "zoom", "say": "Zoom to it"}]}
     elif q["do"] == "complete": out = [{"text": "zoom", "say": "Zoom"}]
     elif q["do"] == "checks": out = [{"id": "a", "kind": "fix", "title": "T & t", "why": "W", "weight": 9,
@@ -226,6 +227,27 @@ for how in ("enter", "button", "suggestion", "choice"):
     done = wait(lambda: bar.label.text() == "Done.")
     check(f"the panel stays where it is ({how})", done and area.verticalScrollBar().value() == 0 and QApplication.focusWidget() is bar.edit,
           (bar.label.text(), area.verticalScrollBar().value(), QApplication.focusWidget()))
+
+# a word that is only half typed is no reason to complain
+def typed(text: str) -> None:
+    bar.edit.setText(text)
+    bar.edit.textEdited.emit(text)
+
+
+bar.edit.setFocus()
+typed("zoo")
+check("half a word: it waits", wait(bar._doubt.isActive) and bar.label.text() == "" and not bar.go.isEnabled(), bar.label.text())
+typed("zoom")
+check("the whole word", wait(lambda: bar.label.text() == "Zoom") and not bar._doubt.isActive(), bar.label.text())
+typed("zoo")
+check("after a pause it says so", wait(lambda: "didn't understand" in bar.label.text(), 5) and not bar._doubt.isActive(), bar.label.text())
+typed("")
+wait(lambda: bar.label.text() == "")
+typed("zoo")
+bar._on_enter()
+check("with Enter it says so at once", wait(lambda: "didn't understand" in bar.label.text(), .8), bar.label.text())
+typed("")
+check("an empty line is quiet", wait(lambda: bar.label.text() == ""), bar.label.text())
 
 bar._dismiss(bar._found[0])
 bar._refresh_checks()

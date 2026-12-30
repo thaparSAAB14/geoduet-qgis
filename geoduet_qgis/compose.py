@@ -11,6 +11,7 @@ from pathlib import Path
 from qgis.core import (
     Qgis,
     QgsApplication,
+    QgsMessageLog,
     QgsCategorizedSymbolRenderer,
     QgsCoordinateReferenceSystem,
     QgsCoordinateTransform,
@@ -42,6 +43,7 @@ from qgis.core import (
     QgsProject,
     QgsProperty,
     QgsRasterLayer,
+    QgsReadWriteContext,
     QgsRectangle,
     QgsSingleSymbolRenderer,
     QgsSymbolLayer,
@@ -719,8 +721,22 @@ def design_context(iface=None, **_) -> dict:
     return {"ok": True, "text": json.dumps(facts, ensure_ascii=False)}
 
 
-def compose_layout(name: str = "", spec: dict | None = None, replace: bool = False, **_) -> dict:
-    """Build the page. An existing layout of that name is only replaced when `replace` is true."""
+def _save_template(layout, name: str) -> str:
+    """Also save the page as a reusable .qpt in the QGIS profile, so it shows under Layout Manager > New from template. Never fails the build."""
+    try:
+        folder = Path(QgsApplication.qgisSettingsDirPath()) / "composer_templates"
+        folder.mkdir(parents=True, exist_ok=True)
+        safe = re.sub(r"[^A-Za-z0-9 _-]+", "", name).strip() or "Map page"
+        if layout.saveAsTemplate(str(folder / f"{safe}.qpt"), QgsReadWriteContext()):
+            return f"Saved a reusable template '{safe}' you can pick in Layout Manager > New from template."
+    except Exception as exc:
+        QgsMessageLog.logMessage(f"Geoduet could not save the layout template: {exc}", "Geoduet", Qgis.MessageLevel.Warning)
+    return ""
+
+
+def compose_layout(name: str = "", spec: dict | None = None, replace: bool = False, template: bool = False, **_) -> dict:
+    """Build the page. An existing layout of that name is only replaced when `replace` is true.
+    With `template` true, also save it as a reusable .qpt in the QGIS profile (the Create button does this)."""
     project, manager = QgsProject.instance(), QgsProject.instance().layoutManager()
     name = name.strip()
     old = next((v for v in manager.printLayouts() if v.name() == name), None)
@@ -769,6 +785,10 @@ def compose_layout(name: str = "", spec: dict | None = None, replace: bool = Fal
         manager.removeLayout(old)
     layout.undoStack().stack().clear()
     manager.addLayout(layout)
+    if template:
+        note = _save_template(layout, name)
+        if note:
+            page.notes.append(note)
     facts = [f"Built the layout '{name}' at scale {page.scale_text()} on {spec['page'][0]:.0f} x {spec['page'][1]:.0f} mm."]
     return {"ok": True, "text": "\n".join(facts + [f"Note: {n}" for n in page.notes])}
 

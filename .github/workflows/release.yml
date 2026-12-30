@@ -1,0 +1,70 @@
+name: Test and release
+
+# Every change is tested in four QGIS versions and with the scanners of plugins.qgis.org. A tag like v1.0.6 then becomes a release here
+# and a new version at plugins.qgis.org, where a person of QGIS still has to approve it. The upload needs the secret QGIS_TOKEN,
+# made at https://plugins.qgis.org/plugins/geoduet_qgis/tokens/. Without it, everything else works and the zip is uploaded by hand.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: QGIS ${{ matrix.qgis }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis: ['3.40', '3.44', '4.0', '4.4']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker pull -q qgis/qgis:${{ matrix.qgis }}
+      - name: Tests
+        run: |
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            docker run --rm --network none -e QT_QPA_PLATFORM=offscreen -v "$PWD":/app:ro qgis/qgis:${{ matrix.qgis }} timeout 600 python3 -B -u /app/$t
+            echo "::endgroup::"
+          done
+
+  scan:
+    name: Scanners of plugins.qgis.org
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pipx run --spec 'bandit==1.9.4' bandit -q -r geoduet_qgis
+      - run: pipx run --spec 'detect-secrets==1.5.0' detect-secrets scan --all-files geoduet_qgis | python3 -c "import json, sys; found = json.load(sys.stdin)['results']; sys.exit(str(found) if found else 0)"
+
+  release:
+    name: Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, scan]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -I .github/pack.py "$TAG"
+      - name: On GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --verify-tag --title "Geoduet for QGIS ${TAG#v}" --notes-file notes.md
+          gh release upload "$TAG" "geoduet_qgis-${TAG#v}.zip" --clobber
+      - name: At plugins.qgis.org
+        env:
+          QGIS_TOKEN: ${{ secrets.QGIS_TOKEN }}
+        run: |
+          site=https://plugins.qgis.org/plugins v=${TAG#v}
+          if curl -sfo /dev/null "$site/geoduet_qgis/version/$v/"; then echo "::notice::$v is there already."; exit; fi
+          if [ -z "$QGIS_TOKEN" ]; then echo "::warning::There is no QGIS_TOKEN yet: upload the zip from this release by hand."; exit; fi
+          curl -sS --fail-with-body --retry 3 -H "Authorization: Bearer $QGIS_TOKEN" -F "package=@geoduet_qgis-$v.zip" "$site/api/geoduet_qgis/version/add/"
+          echo "::notice::$v is at plugins.qgis.org and waits for approval."

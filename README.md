@@ -33,6 +33,9 @@ The Geoduet installer puts the plugin into QGIS for you. To add it by hand, down
 docker run --rm --network none -e QT_QPA_PLATFORM=offscreen -v "$PWD":/app:ro qgis/qgis:ltr python3 -B /app/tests/test_plugin.py
 ```
 
+Every change is tested in four QGIS versions and with the scanners of plugins.qgis.org. A tag such as `v1.0.6` becomes a release here
+and goes to [plugins.qgis.org](https://plugins.qgis.org/plugins/geoduet_qgis/): see [release.yml](.github/workflows/release.yml).
+
 The parts that read and write ArcGIS files, design the pages and understand sentences are in the app. The plugin starts the app
 as a separate program and reads its answers.
 

@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import tempfile
 import time
 import uuid
@@ -46,9 +47,13 @@ from .tools import add_background_map, save_copy
 
 PROJECT_FILES = (".aprx", ".mapx", ".pagx")
 LAYER_FILES = (".lyrx",)
+WINDOWS = sys.platform == "win32"      # the app runs nowhere else yet
 NO_APP = (
-    "Opening ArcGIS files needs the Geoduet app on this computer. "
-    "Get it at https://geoduet.com, start it once, and try again."
+    "This needs the Geoduet app on your computer. Get it at https://geoduet.com/try: "
+    "everything is free for 7 days, without a card or an email address."
+    if WINDOWS else
+    "This needs the Geoduet app, and that runs only on Windows 10 and 11 for now. "
+    "Would you use it on this computer? Write to connect@geoduet.com."
 )
 MAX_OPENED = 20  # conversions and folder checks kept in the work folder, so their reports stay readable
 

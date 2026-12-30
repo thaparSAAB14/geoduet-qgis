@@ -44,6 +44,7 @@ SOURCE_NOTE = " Data source left blank because none was found in the project."  
 SLOW_PREVIEW_S = 4.0          # QGIS stands still while it draws; after one slow preview the others stay sketches
 PROCESS_TIMEOUT_MS = 30_000
 CARD_COUNT = 4
+MORE_COUNT = 48               # once the user asks for more, fetch the whole template catalogue to page through
 THUMB_W = 220
 THUMB_H = 148
 
@@ -663,7 +664,7 @@ class Gallery(QWidget):
         if self._closed:
             return
         if self._request_count <= CARD_COUNT:
-            self._request_count = CARD_COUNT * 2
+            self._request_count = MORE_COUNT
             self._page_offset = CARD_COUNT
             self._start_refresh()
             return
@@ -791,7 +792,7 @@ class Gallery(QWidget):
             spec["theme"]["name"] = f"Geoduet {layout_name}"
         self._busy = True
         try:
-            res = compose.compose_layout(name=layout_name, spec=spec, replace=False)
+            res = compose.compose_layout(name=layout_name, spec=spec, replace=False, template=True)
         finally:
             self._not_busy()
         if not res.get("ok"):

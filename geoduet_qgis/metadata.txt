@@ -22,8 +22,12 @@ about=IMPORTANT: this plugin is free software, but it works together with the Ge
     return, such as layer names, sample rows or a picture of the map. The OpenStreetMap background, if you add it, comes
     from openstreetmap.org.
     Geoduet is independent: it is not made, approved or supported by Esri or QGIS.ORG.
-version=1.0.2
-changelog=1.0.2 - Try everything free for 7 days: a new computer can start right in the panel, without a key, a card or an email address.
+version=1.0.5
+changelog=1.0.5 - Housekeeping: when a map page can't be saved as a reusable template too, the reason now goes to the QGIS log instead of being ignored.
+    1.0.4 - Many more finished map pages to choose from, including zoning and cadastral sheets, atlas and topographic maps, public-consultation and evacuation boards, and report figures. When you press Create, the page is also saved as a reusable template in QGIS's Layout Manager, so you can use it again from Project > Layout Manager.
+    1.0.3 - The panel no longer complains about a word while you are still typing it. Without the Geoduet app, it now
+    says where to get it and that the first 7 days are free, and it goes on by itself as soon as the app is there.
+    1.0.2 - Try everything free for 7 days: a new computer can start right in the panel, without a key, a card or an email address.
     1.0.1 - Projects from ArcGIS Pro 2 that a newer ArcGIS Pro has saved open now. A new version of Geoduet can be installed
     right here in the panel, with one press. Maps without layers are left out of a converted project.
     1.0.0 - Ask an AI right in the panel, with an API key of your own: OpenAI, Anthropic, Google, OpenRouter, or a model

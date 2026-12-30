@@ -45,6 +45,7 @@ from . import ai, compose, facts, native, tools
 WAIT_MS = 12_000
 CHAT_MS = 900_000       # between two signs of life of the AI: it may think for minutes, and a change waits for the person
 SLOW = "The Geoduet app took too long to reply. Try again."
+DOUBT_MS = 900          # that long without a new letter, and the last word counts as finished
 MOST_WORDS = 300        # letters that the rules still look at; an AI gets more
 OLD_APP = "The Geoduet app is older than this plugin. Install the newest Geoduet, then try again."
 NEW_COLORS = ("#ff4d2e", "#ffd21f", "#e5007d", "#00b8d9", "#1f6feb", "#12a150", "#7a3cff")                # for layers made by a wish
@@ -394,6 +395,10 @@ class AskBar(QWidget):
         self._found: list[dict] = []
         self._show_all = self._closed = False
         self._connections: list[tuple] = []
+        self._doubt = QTimer(self)               # "I didn't understand" waits until the last word is finished
+        self._doubt.setSingleShot(True)
+        self._doubt.timeout.connect(lambda: self._say(*self._doubted))
+        self._doubted: tuple = ("", None)
         self._build()
         self.runner.step.connect(lambda text: self._say(f"{text}…" if text else "Working…"))
         self.runner.finished.connect(self._on_finished)
@@ -499,6 +504,7 @@ class AskBar(QWidget):
                 widget.deleteLater()
 
     def _say(self, text: str, choices: list[dict] | None = None) -> None:
+        self._doubt.stop()
         self.label.setText(text)
         self.label.setVisible(bool(text))
         self._empty(self._choices)
@@ -566,6 +572,7 @@ class AskBar(QWidget):
         self.go.setEnabled(False)
         self.undo.hide()
         self.fresh.hide()
+        self._doubt.stop()
         self._typing.start(70)
 
     def _question(self, do: str, done: Callable, **more) -> None:
@@ -615,7 +622,13 @@ class AskBar(QWidget):
         self._plan = plan if ready else None
         self.go.setEnabled(ready)
         notes = [*map(str, plan.get("notes") or []), *(["Ask AI may understand it."] if plan.get("status") == "lost" and text and ai.chosen() else [])]
-        self._say("\n".join([str(plan.get("say") or ""), *notes]).strip(), None if ready else plan.get("choices"))
+        said = "\n".join([str(plan.get("say") or ""), *notes]).strip(), None if ready else plan.get("choices")
+        if plan.get("status") == "lost" and not run and self.edit.hasFocus():      # the last word may be only half typed
+            self._say("")
+            self._doubted = said
+            self._doubt.start(DOUBT_MS)
+            return
+        self._say(*said)
         if run and ready:
             self._do(plan)
 
@@ -943,6 +956,7 @@ class AskBar(QWidget):
     def shutdown(self) -> None:
         self._closed = True
         self._typing.stop()
+        self._doubt.stop()
         self._look.stop()
         for signal, slot in self._connections:
             try:
