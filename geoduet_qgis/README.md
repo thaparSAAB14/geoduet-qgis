@@ -4,13 +4,14 @@ Open ArcGIS Pro projects in QGIS, make finished map pages, and type what the map
 approval.
 
 **This plugin needs the Geoduet app.** The plugin is free software. The app is a separate program for Windows 10 and 11
-from [geoduet.com](https://geoduet.com). It is not open source. You can try all of it free for 7 days, without a card or an email
-address: press **Start free trial** in the panel. After that it costs US$15 a month or US$119 a year, for two computers.
+from [geoduet.com](https://geoduet.com). It is free for everyone too, but it is not open source. It needs a key: press **Get my free
+key** in the panel, type in your email address on the website, and paste the key. Each computer needs a key of its own.
 
 ## What you need
 
 - QGIS 3.40 or newer, including QGIS 4.
-- The Geoduet app on the same computer. Its installer also puts this plugin into QGIS, so you don't have to add it yourself.
+- The Geoduet app on the same Windows computer. Without it the panel says where to get it. [The file from our website](https://geoduet.com/key) brings both:
+  this plugin and the app.
 - No ArcGIS. An AI only if you want one.
 
 ## ArcGIS files
@@ -69,7 +70,7 @@ In both cases:
 ## Privacy and safety
 
 - **Your maps stay on your computer.** They are never sent to geoduet.com.
-- **What goes online:** the app asks geoduet.com whether your licence or your free trial is valid. It sends the key, a scrambled
+- **What goes online:** the app asks geoduet.com whether your key is valid. It sends the key, a scrambled
   number that stands for your computer, and its version. The OpenStreetMap background, if you add it, comes
   from openstreetmap.org. With an API key of your own, your question and what the AI looks at (names, sample rows, pictures of
   the map) go from the app straight to that provider.

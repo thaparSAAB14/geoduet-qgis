@@ -6,9 +6,8 @@ qgisMaximumVersion=4.99
 supportsQt6=True
 description=Open ArcGIS Pro projects in QGIS, make finished map pages, and type what the map should do. An AI can help, with your approval.
 about=IMPORTANT: this plugin is free software, but it works together with the Geoduet app, a separate program for Windows 10
-    and 11 from https://geoduet.com. The app is not free (US$15 a month or US$119 a year) and not open source. You can try
-    all of it for 7 days without paying, without a card and without an email address. Without the app, the panel only says
-    where to get it. Do you review plugins for QGIS? Write to connect@geoduet.com and you get a free key.
+    and 11 from https://geoduet.com. The app is free for everyone too, but it is not open source. It needs a key: you get it
+    at once at https://geoduet.com/key, for your email address. Without the app, the panel only says where to get it.
     What it does: opens .aprx, .mapx, .pagx and .lyrx files from Project > Open, the Browser panel, the Processing Toolbox
     or by dropping them on the window, with their colours, classes, labels and page layouts. A report says what needs a
     second look. ArcGIS is not needed, and ArcGIS files are only read. It also saves a QGIS project as an ArcGIS Pro
@@ -22,8 +21,12 @@ about=IMPORTANT: this plugin is free software, but it works together with the Ge
     return, such as layer names, sample rows or a picture of the map. The OpenStreetMap background, if you add it, comes
     from openstreetmap.org.
     Geoduet is independent: it is not made, approved or supported by Esri or QGIS.ORG.
-version=1.0.6
-changelog=1.0.6 - All 46 finished map pages are in the Geoduet app now: zoning and cadastral sheets, topographic maps,
+version=1.1.0
+changelog=1.1.0 - Geoduet is free for everyone now, also for paid work. You need one free key for each computer: get it at
+    geoduet.com/key and paste it once. There is no free trial and no paid plan any more. A key or a trial from
+    before goes on until its own end. It also installs from inside QGIS now, without a setup program. New in the
+    menu: Check Geoduet, and the guide.
+    1.0.6 - All 46 finished map pages are in the Geoduet app now: zoning and cadastral sheets, topographic maps,
     public-consultation boards, report figures and more. A page you create is also saved as a reusable template in
     QGIS's Layout Manager. The setup asks before it connects your AI apps. After real use, the panel asks once for
     a review; either answer ends the question for good.

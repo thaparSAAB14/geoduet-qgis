@@ -49,8 +49,7 @@ PROJECT_FILES = (".aprx", ".mapx", ".pagx")
 LAYER_FILES = (".lyrx",)
 WINDOWS = sys.platform == "win32"      # the app runs nowhere else yet
 NO_APP = (
-    "This needs the Geoduet app on your computer. Get it at https://geoduet.com/try: "
-    "everything is free for 7 days, without a card or an email address."
+    "This needs the Geoduet app on your computer. It's free: get it at https://geoduet.com/key."
     if WINDOWS else
     "This needs the Geoduet app, and that runs only on Windows 10 and 11 for now. "
     "Would you use it on this computer? Write to connect@geoduet.com."

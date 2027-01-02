@@ -7,9 +7,8 @@ A QGIS plugin that opens ArcGIS Pro projects, makes finished map pages, and does
 <sub>Map data © OpenStreetMap contributors.</sub>
 
 **It needs the Geoduet app.** This plugin is free software (GPL-2.0-or-later). The app is a separate program for Windows 10 and 11
-from [geoduet.com](https://geoduet.com). It is not free (US$15 a month or US$119 a year, for two computers) and not open source.
-You can [try all of it for 7 days](https://geoduet.com/try) without paying: no card, no email address, and it ends by itself.
-Without the app, the panel only says where to get it.
+from [geoduet.com](https://geoduet.com). It is free for everyone too, but it is not open source. It needs a key, which you get
+[on the website](https://geoduet.com/key) at once. Without the app, the panel only says where to get it.
 
 - **How to use it:** [geoduet_qgis/README.md](geoduet_qgis/README.md), or the guide at [geoduet.com/guide](https://geoduet.com/guide)
 - **Problems and ideas:** [open an issue](https://github.com/thaparSAAB14/geoduet-qgis/issues). Please don't attach maps or data that aren't yours to share.
@@ -19,8 +18,10 @@ Without the app, the panel only says where to get it.
 
 ## Install
 
-The Geoduet installer puts the plugin into QGIS for you. To add it by hand, download `geoduet_qgis-….zip` from
-[Releases](https://github.com/thaparSAAB14/geoduet-qgis/releases) and choose **Plugins > Manage and Install Plugins > Install from ZIP** in QGIS.
+Get the file for QGIS at [geoduet.com/key](https://geoduet.com/key), together with your free key. It brings the plugin and the app. In QGIS, choose
+**Plugins > Manage and Install Plugins > Install from ZIP**. [The guide](https://geoduet.com/guide#install) shows every step.
+
+The plugin alone is in QGIS's own list, and as `geoduet_qgis-….zip` under [Releases](https://github.com/thaparSAAB14/geoduet-qgis/releases).
 
 ## What is in here
 

@@ -15,4 +15,4 @@ about: Tell us what happened, so that we can fix it
 - QGIS:
 - Geoduet:
 
-A picture of the window helps. Please don't post licence keys, or maps and data that aren't yours to share.
+A picture of the window helps. Please don't post your key, or maps and data that aren't yours to share.

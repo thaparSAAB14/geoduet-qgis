@@ -33,7 +33,7 @@ from qgis.PyQt.QtWidgets import (
     QWidget,
 )
 
-from . import account, compose, layout_tools, native, restyle
+from . import compose, layout_tools, native, restyle
 from .brand import BrandDialog
 
 AUTO_PAGE_KEY = "geoduet/auto_page"
@@ -257,13 +257,6 @@ class _IdeaCard(QFrame):
 
         row = QHBoxLayout()
         row.setSpacing(6)
-        if "spec" not in idea:                     # the free plan of the app names this design but doesn't make it
-            self.picture.setText("Part of Geoduet Pro")
-            plans_btn = QPushButton("See plans", self)
-            plans_btn.clicked.connect(lambda: account.open_site(str(self.idea.get("pro") or "")))
-            row.addWidget(plans_btn)
-            box.addLayout(row)
-            return
         self.add_btn = QPushButton("Add to project", self)
         self.export_btn = QPushButton("Export PDF", self)
         self.add_btn.clicked.connect(lambda: on_add(self.idea))
@@ -596,17 +589,16 @@ class Gallery(QWidget):
 
         valid = [
             i for i in parsed
-            if isinstance(i, dict) and i.get("id") and i.get("label") and (isinstance(i.get("spec"), dict) or "spec" not in i and i.get("pro"))
+            if isinstance(i, dict) and i.get("id") and i.get("label") and isinstance(i.get("spec"), dict)
         ]
-        ready = [i for i in valid if "spec" in i]
         self._all_ideas = valid
         if not valid:
             self._clear_cards()
             self._set_status("Add a visible layer with map data to see ready-made pages.")
             return
 
-        if ready and self._should_auto_add():
-            self._auto_add_best(ready[0])
+        if self._should_auto_add():
+            self._auto_add_best(valid[0])
 
         if self.isVisible():
             self._cards_dirty = False
@@ -640,10 +632,7 @@ class Gallery(QWidget):
             self._set_status("Add a visible layer with map data to see ready-made pages.")
             return
         no_source = all(SOURCE_NOTE in str(i.get("why")) for i in self._all_ideas)
-        said = ["The project doesn’t say where its data comes from, so the pages leave the source blank."] if no_source else []
-        if any(i.get("brand") for i in self._all_ideas):
-            said.append("Your logo on map pages is part of Geoduet Pro.")
-        self._set_status(" ".join(said))
+        self._set_status("The project doesn’t say where its data comes from, so the pages leave the source blank." if no_source else "")
         start = self._page_offset if self._page_offset < len(self._all_ideas) else 0
         shown = self._all_ideas[start : start + CARD_COUNT]
         self._render_gen += 1
@@ -652,8 +641,7 @@ class Gallery(QWidget):
             card = _IdeaCard(idea, self.add_idea_to_project, self._on_export_clicked, self.cards_host)
             self.cards_layout.addWidget(card)
             self._cards.append(card)
-            if "spec" in idea:
-                self._render_queue.append((gen, card))
+            self._render_queue.append((gen, card))
         self.more_btn.setVisible(True)
         at_end = start > 0 and start + CARD_COUNT >= len(self._all_ideas)
         self.more_btn.setText("Back to top 4" if at_end else "More ideas")

@@ -1,4 +1,4 @@
-"""The licence of the Geoduet app on this computer. Without one, this is all the panel shows: a button for the free trial and a field for the key.
+"""The key of the Geoduet app on this computer. Without one, this is all the panel shows: where to get a free key, and a field for it.
 With one, it is a line at the bottom of the panel. The app asks our server and decides; the plugin only passes it on.
 Somebody who found the plugin in QGIS has no app yet: then the panel says where to get it, and goes on by itself when it is there.
 """
@@ -22,15 +22,18 @@ from qgis.PyQt.QtWidgets import (
 
 from . import native
 
+try:
+    from . import bring             # only in the file from geoduet.com, which brings the app along. The plugin in QGIS's list has no such module
+except ImportError:
+    bring = None
+
 SITE = "https://geoduet.com/"
 OPEN = "geoduet/open"       # what the app said last time, so that the panel doesn't flicker when QGIS starts
 OLD_APP = "The Geoduet app on this computer doesn't fit this plugin. Install the newest Geoduet from https://geoduet.com, then try again."
-TITLES = {"ready": "Try Geoduet free for 7 days", "over": "Your free trial is over"}
-GET = "This panel works together with the Geoduet app for Windows. Everything is included in the free week. No card and no email address, and it ends by itself."
-THEN = "After the installation this panel goes on by itself. If you have a licence key, you can paste it here then."
-TRY = "Everything is included. No card and no email address, and it ends by itself. This needs the internet for a moment."
-FIRST = "Paste the key from your email. This needs the internet for a moment. Once a key is in use, it can't be refunded."
-PATIENCE_MS = 45_000        # the app itself waits 20 s for the licence server
+GET = "This panel works together with the Geoduet app for Windows. It's free for everyone."
+THEN = "Our website gives you a key and a file for QGIS. Choose Plugins > Manage and Install Plugins… > Install from ZIP, and take that file. Then this panel goes on by itself."
+FREE = "You need a key, and it's free. Type in your email address on our website, and you have it at once. Each computer needs a key of its own."
+PATIENCE_MS = 45_000        # the app itself waits 20 s for our server
 UPDATE_MS = 15 * 60_000     # a few MB over a slow line, and then the plugin in every QGIS profile
 LOOK_AGAIN_MS = 6 * 3_600_000
 APP_THERE_MS = 3_000        # it only looks for a small file
@@ -48,12 +51,11 @@ class Account(QWidget):
         super().__init__(parent)
         self._command_fn = command_fn or native.app_command
         self._process: QProcess | None = None
-        self._said = ""             # why the last try to start didn't work
         self.plan: dict = {}
         self.open = QSettings().value(OPEN, False, type=bool)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        self.title = QLabel("Start using Geoduet", self)
+        self.title = QLabel("Geoduet is free", self)
         font = self.title.font()
         font.setBold(True)
         font.setPointSizeF(font.pointSizeF() * 1.25)
@@ -63,9 +65,12 @@ class Account(QWidget):
         self.label = QLabel("", self)
         self.label.setWordWrap(True)
         self.label.setTextFormat(Qt.TextFormat.PlainText)
-        self.button = QPushButton("Licence…", self)
+        self.coffee = QLabel(f'Do you like Geoduet? <a href="{SITE}coffee">Buy me a coffee</a>', self)
+        self.coffee.linkActivated.connect(open_site)
+        self.button = QPushButton("Key…", self)
         self.button.clicked.connect(self.ask)
         row.addWidget(self.label, 1)
+        row.addWidget(self.coffee, 1)
         row.addWidget(self.button)
         layout.addLayout(row)
         self.newer = QWidget(self)              # only when a newer version is out
@@ -81,10 +86,9 @@ class Account(QWidget):
         self.newer.hide()
         layout.addWidget(self.newer)
         self.get_app = QPushButton("Get Geoduet for Windows", self)
-        self.get_app.clicked.connect(lambda: open_site(SITE + "try"))
-        self.free = QPushButton("Start free trial", self)
-        self.free.clicked.connect(self._on_trial)
-        for button in (self.get_app, self.free):
+        self.get_key = QPushButton("Get my free key", self)
+        for button in (self.get_app, self.get_key):
+            button.clicked.connect(lambda: open_site(SITE + "key"))
             button.setMinimumHeight(40)
             font = button.font()
             font.setBold(True)
@@ -93,31 +97,25 @@ class Account(QWidget):
         self.then = QLabel(THEN, self)
         self.then.setWordWrap(True)
         layout.addWidget(self.then)
+        self.set_up = bring.SetUp(self, open_site) if bring else None
+        if self.set_up:
+            self.set_up.done.connect(self.refresh)
+            layout.addWidget(self.set_up)
         self.form = QWidget(self)
         fields = QVBoxLayout(self.form)
         fields.setContentsMargins(0, 0, 0, 0)
-        self.hint = QLabel("Do you have a licence key? Paste it here. Once a key is in use, it can't be refunded.", self.form)
-        self.hint.setWordWrap(True)
-        self.hint.setContentsMargins(0, 14, 0, 0)
-        fields.addWidget(self.hint)
         self.key = QLineEdit(self.form)
-        self.key.setPlaceholderText("Paste your licence key")
+        self.key.setPlaceholderText("Then paste your key here")
         self.key.setMinimumHeight(32)
         fields.addWidget(self.key)
-        buttons = QHBoxLayout()
         self.start = QPushButton("Start", self.form)
         self.start.setMinimumHeight(32)
-        self.get = QPushButton("Get a key", self.form)
-        self.get.setMinimumHeight(32)
-        buttons.addWidget(self.start, 1)
-        buttons.addWidget(self.get)
-        fields.addLayout(buttons)
+        fields.addWidget(self.start)
         layout.addWidget(self.form)
         self.start.clicked.connect(self._on_start)
         self.key.returnPressed.connect(self._on_start)
-        self.get.clicked.connect(lambda: open_site(str(self.plan.get("buy") or "")))
         self._draw("" if self.open else "One moment…")
-        self._again = QTimer(self)              # QGIS can stay open for weeks, and the app renews the licence when it is asked
+        self._again = QTimer(self)              # QGIS can stay open for weeks, and the app renews its pass when it is asked
         self._again.timeout.connect(self.refresh)
         self._again.start(LOOK_AGAIN_MS)
         self._app_there = QTimer(self)
@@ -125,18 +123,22 @@ class Account(QWidget):
         self.refresh()
 
     def _draw(self, text: str) -> None:
-        missing = text == native.NO_APP           # only the plugin is on this computer: a key is no use before the app is there
-        get = missing and native.WINDOWS
-        self.label.setText(GET if get else text)
-        trial = self.plan.get("trial")            # ready, on, over, or nothing: then there is a key, or an app that knows no trial
-        self.title.setText(TITLES["ready"] if get else "Geoduet needs Windows, for now" if missing else TITLES.get(trial, "Start using Geoduet"))
+        bringing = bool(bring) and bring.there()  # the app lies next to this plugin, and its place is somewhere else
+        missing = bringing or text == native.NO_APP       # only the plugin is on this computer: a key is no use before the app is there
+        get = missing and native.WINDOWS and not bringing
+        text = "" if bringing else GET if get else text
+        self.label.setText(text)
+        self.label.setVisible(bool(text))
+        self.title.setText("Geoduet needs Windows, for now" if missing and not native.WINDOWS else "Geoduet is free")
         self.title.setVisible(not self.open)
         self.form.setVisible(not self.open and not missing)
         self.get_app.setVisible(get)
         self.then.setVisible(get)
-        self.free.setVisible(not self.open and trial == "ready")
-        self.hint.setVisible(not self.open and trial in TITLES)
-        self.button.setVisible(self.open and bool(self.plan.get("key")))
+        self.get_key.setVisible(not self.open and not missing)
+        self.coffee.setVisible(self.open and not text and not bringing)
+        self.button.setVisible(self.open and bool(self.plan.get("key")) and not bringing)
+        if self.set_up:
+            self.set_up.setVisible(bringing)
 
     def _look_for_app(self) -> None:
         try:
@@ -155,25 +157,23 @@ class Account(QWidget):
             plan = json.loads(text) if good else {}
         except ValueError:
             plan = {}
-        self.plan = plan if isinstance(plan, dict) and plan.get("plan") in ("none", "free", "pro") else {}
+        self.plan = plan if isinstance(plan, dict) and plan.get("plan") in ("none", "pro") else {}
         if not good and text == native.NO_APP:
             self._app_there.start(APP_THERE_MS)
         if not self.plan and not good and text != native.NO_APP:
-            self._draw(text)                      # the app had a bad moment: that says nothing about the licence
+            self._draw(text)                      # the app had a bad moment: that says nothing about the key
             return
         if self.get_it.isEnabled():               # not while it is at it, and what it said at the end stays
             new = self.plan.get("update") if isinstance(self.plan.get("update"), dict) else {}
             self.news.setText(f"Geoduet {new.get('version')} is out. {new.get('news') or ''}".strip())
             self.newer.setVisible(bool(new.get("version")))
-        before, self.open = self.open, self.plan.get("plan") in ("free", "pro")
+        before, self.open = self.open, self.plan.get("plan") == "pro"
         if not self.plan:
             text = text if text == native.NO_APP else OLD_APP
-        elif self.plan.get("trial") == "ready":
-            text = self._said or TRY
-        elif "trial" not in self.plan and not self.open and not self.plan.get("key"):      # an app from before the trial
-            text = FIRST
-        else:
-            text = str(self.plan.get("text") or "")
+        elif self.open:
+            text = ""
+        else:                                     # an older app still talks about its price and a trial here
+            text = str(self.plan.get("text") or "") if self.plan.get("key") else FREE
         self._draw(text)
         if self.open != before:
             QSettings().setValue(OPEN, self.open)
@@ -182,37 +182,27 @@ class Account(QWidget):
     def _on_start(self) -> None:
         if not self.start.isEnabled():               # the Enter key doesn't know that
             return
-        if typed := self.key.text().strip():
-            self._begin(["activate", "-"], typed)
-        else:
-            self.label.setText("Paste the key from your email first.")
-
-    def _on_trial(self) -> None:
-        self._begin(["trial"], "")
-
-    def _begin(self, args: list[str], typed: str) -> None:
-        for button in (self.start, self.free):
-            button.setEnabled(False)
+        if not (typed := self.key.text().strip()):
+            self.label.setText("Paste your key into the field first.")
+            return
+        self.start.setEnabled(False)
         self.label.setText("One moment…")
 
         def told(good: bool, text: str) -> None:
-            for button in (self.start, self.free):
-                button.setEnabled(True)
+            self.start.setEnabled(True)
             self.label.setText(text)
-            self._said = "" if good else text
             if good:
                 self.key.clear()
-            if good or args == ["trial"]:            # a no can mean that this computer has had its trial: the app knows
                 self.refresh()
-        self._run(args, typed, told)
+        self._run(["activate", "-"], typed, told)
 
     def _on_update(self) -> None:
-        for button in (self.get_it, self.button, self.start, self.free):       # another question to the app would end this one
+        for button in (self.get_it, self.button, self.start):       # another question to the app would end this one
             button.setEnabled(False)
         self.news.setText("Getting the newest Geoduet. This can take a few minutes…")
 
         def told(good: bool, text: str) -> None:
-            for button in (self.button, self.start, self.free):
+            for button in (self.button, self.start):
                 button.setEnabled(True)
             self.get_it.setVisible(not good)
             self.get_it.setEnabled(not good)
@@ -254,19 +244,18 @@ class Account(QWidget):
         self.dialog(self.window()).exec()
 
     def dialog(self, parent=None) -> QDialog:
-        """For a computer that has a licence: another key, or take this one off. During the free trial: the first key."""
-        trial = self.plan.get("trial") == "on"
+        """For a computer that has a key: another one, or take this one off."""
         box = QDialog(parent)
-        box.setWindowTitle("Geoduet licence")
+        box.setWindowTitle("Geoduet key")
         layout = QVBoxLayout(box)
-        box.message = QLabel(str(self.plan.get("text") or "") + (" Once a licence key is in use, it can't be refunded." if trial else ""), box)
+        box.message = QLabel(str(self.plan.get("text") or ""), box)
         box.message.setWordWrap(True)
         box.message.setMinimumWidth(380)
         box.message.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(box.message)
         row = QHBoxLayout()
         box.key = QLineEdit(box)
-        box.key.setPlaceholderText("Paste your licence key" if trial else "Paste another licence key")
+        box.key.setPlaceholderText("Paste another key")
         box.use = QPushButton("Use this key", box)
         box.use.setEnabled(False)
         box.key.textChanged.connect(lambda text: box.use.setEnabled(bool(text.strip())))
@@ -275,10 +264,8 @@ class Account(QWidget):
         layout.addLayout(row)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, box)
         box.off = buttons.addButton("Take it off this computer", QDialogButtonBox.ButtonRole.ActionRole)
-        if trial:                                    # nothing to take to another computer, and hiding it doesn't last in every Qt
-            buttons.removeButton(box.off)
-        box.site = buttons.addButton("Buy Geoduet" if trial else "My account", QDialogButtonBox.ButtonRole.ActionRole)
-        box.site.clicked.connect(lambda: open_site(str(self.plan.get("buy" if trial else "account") or "")))
+        box.site = buttons.addButton("Get another free key", QDialogButtonBox.ButtonRole.ActionRole)
+        box.site.clicked.connect(lambda: open_site(SITE + "key"))
         buttons.rejected.connect(box.reject)
         layout.addWidget(buttons)
 
@@ -303,6 +290,8 @@ class Account(QWidget):
     def shutdown(self) -> None:
         self._again.stop()
         self._app_there.stop()
+        if self.set_up:
+            self.set_up.shutdown()
         process, self._process = self._process, None
         if process is not None and process.state() != QProcess.ProcessState.NotRunning:
             process.kill()

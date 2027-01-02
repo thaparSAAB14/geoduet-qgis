@@ -767,7 +767,7 @@ class AskBar(QWidget):
         self._changed()
 
     def stop_ai(self) -> None:
-        """At once: the licence ended, or the person switched AI off."""
+        """At once: the key stopped working, or the person switched AI off."""
         self.ai.stop()
         if self._asking:
             self._on_ai(None, "Stopped.")

@@ -1,6 +1,6 @@
 """The quiet "write a review" ask in the QGIS panel. It is asked at most once per computer, after real use (a few good conversions, and
 not on the first day): either answer — "Write a review" or "Not now" — ends it for good. Nothing is offered in return, and everyone sees the
-same words. The review itself is sent by the Geoduet app, which holds this computer's signed pass; this file never sees a licence key or an email.
+same words. The review itself is sent by the Geoduet app, which holds this computer's signed pass; this file never sees a key or an email.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def note_conversion() -> None:
 
 
 def should_offer() -> bool:
-    """Time to ask? Reaching GOOD_USE conversions already means a working licence or trial was in use, so we need no extra check."""
+    """Time to ask? Reaching GOOD_USE conversions already means that a working key was in use, so we need no extra check."""
     s = QSettings()
     if s.value(ASKED, False, type=bool):
         return False
@@ -108,7 +108,7 @@ class ReviewDialog(QDialog):
 
         self.consent = QCheckBox("Show my review, name and words on geoduet.com.", self)
         box.addWidget(self.consent)
-        note = QLabel("No email, and never your licence key. One review per computer — sending again replaces the last one.", self)
+        note = QLabel("No email, and never your key. One review per computer — sending again replaces the last one.", self)
         note.setWordWrap(True)
         note.setTextFormat(Qt.TextFormat.PlainText)
         note.setEnabled(False)

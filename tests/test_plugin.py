@@ -172,7 +172,7 @@ assert gen["email"] == "connect@geoduet.com"
 assert gen["homepage"] == "https://geoduet.com/guide"
 assert gen["repository"] == "https://github.com/thaparSAAB14/geoduet-qgis"
 assert gen["tracker"] == gen["repository"] + "/issues"
-assert "not free" in gen["about"] and "geoduet.com" in gen["about"]        # plugins.qgis.org: say it when a plugin needs another program
+assert "not open source" in gen["about"] and "https://geoduet.com/key" in gen["about"]   # plugins.qgis.org: say it when a plugin needs another program
 assert gen["icon"] == "icon.svg"
 assert "Geoduet app" in gen["about"] and "127.0.0.1" in gen["about"]
 svg_text = (ROOT / "geoduet_qgis" / "icon.svg").read_text(encoding="utf-8")

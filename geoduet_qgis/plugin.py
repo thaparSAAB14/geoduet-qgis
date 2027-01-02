@@ -27,8 +27,9 @@ from qgis.PyQt.QtWidgets import (
 )
 
 from . import ICON, backup, native, review
-from .account import Account
+from .account import SITE, Account, bring, open_site
 from .ask import AskBar, AskFilter
+from .check import CheckDialog
 from .gallery import Gallery
 from .missing import MissingDialog
 from .server import GeoduetServer, MAX_HISTORY
@@ -62,7 +63,7 @@ class GeoduetDock(QDockWidget):
         around = QVBoxLayout(page)
         around.setContentsMargins(10, 10, 10, 10)
         around.setSpacing(8)
-        body = self.tools = QWidget(page)          # hidden until this computer has a licence
+        body = self.tools = QWidget(page)          # hidden until this computer has a key
         layout = QVBoxLayout(body)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(8)
@@ -149,7 +150,7 @@ class GeoduetDock(QDockWidget):
         layout.insertWidget(0, self.ask)
         ai_row.addWidget(self.ask.your_ai)
         self.account = Account(page)
-        self.account.changed.connect(self._on_licence)
+        self.account.changed.connect(self._on_key)
         self.tools.setVisible(self.account.open)
         around.addWidget(self.tools)
         around.addWidget(self.account)
@@ -199,7 +200,7 @@ class GeoduetDock(QDockWidget):
             self.server.stop()
         self._refresh_status()
 
-    def _on_licence(self, may_be_used: bool) -> None:
+    def _on_key(self, may_be_used: bool) -> None:
         if not may_be_used:
             self.toggle_btn.setChecked(False)      # no AI in QGIS either
             self.ask.stop_ai()
@@ -393,8 +394,21 @@ class GeoduetPlugin:
         self.send_action.triggered.connect(lambda: self.native.files.save_for_arcgis())
         self.iface.addPluginToMenu("Geoduet", self.send_action)
         self.iface.addProjectExportAction(self.send_action)          # Project > Import/Export
+        self.test_action = QAction("Check Geoduet…", self.iface.mainWindow())
+        self.test_action.triggered.connect(lambda: CheckDialog(self.iface.mainWindow()).exec())
+        self.iface.addPluginToMenu("Geoduet", self.test_action)
+        self.guide_action = QAction("Guide", self.iface.mainWindow())
+        self.guide_action.triggered.connect(lambda: open_site(SITE + "guide"))
+        self.iface.addPluginToMenu("Geoduet", self.guide_action)
         self.search = AskFilter(self._on_wish)
         self.iface.registerLocatorFilter(self.search)
+        if bring and bring.there():
+            QTimer.singleShot(0, self._first_steps)
+
+    def _first_steps(self) -> None:
+        """Just installed from our file: the panel has the button that goes on from here."""
+        if self.native is not None and self.dock is None:       # by now the plugin can be gone again
+            self.toggle_dock()
 
     def _make_dock(self) -> None:
         self.dock = GeoduetDock(self.iface, self.iface.mainWindow(), self.native.files if self.native else None)
@@ -413,7 +427,7 @@ class GeoduetPlugin:
             self._make_dock()
             self.dock.hide()
         if not self.dock.account.open:
-            self.dock.show()                       # it asks for the licence key
+            self.dock.show()                       # it asks for the key
             self.dock.raise_()
             return 0
         window = MissingDialog(self.dock.server, self.iface, self.iface.mainWindow())
@@ -459,10 +473,8 @@ class GeoduetPlugin:
             self.dock.deleteLater()
             self.dock = None
         if self.action is not None:
-            self.iface.removePluginMenu("Geoduet", self.action)
-            self.iface.removePluginMenu("Geoduet", self.check_action)
-            self.iface.removePluginMenu("Geoduet", self.missing_action)
-            self.iface.removePluginMenu("Geoduet", self.send_action)
+            for action in (self.action, self.check_action, self.missing_action, self.send_action, self.test_action, self.guide_action):
+                self.iface.removePluginMenu("Geoduet", action)
             self.iface.removeProjectExportAction(self.send_action)
             self.iface.removeToolBarIcon(self.action)
             self.action.deleteLater()
